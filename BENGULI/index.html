@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Balloon Benga 🐸</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: radial-gradient(circle at bottom, #1f7a1f, #0b3d0b);
+        font-family: Arial, sans-serif;
+    }
+
+    canvas {
+        display: block;
+    }
+
+    h1 {
+        position: fixed;
+        top: 10px;
+        width: 100%;
+        text-align: center;
+        color: white;
+        font-size: 28px;
+        z-index: 10;
+        text-shadow: 0 0 10px black;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🎈 Touch Balloon to BENGA 💥</h1>
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+class Balloon {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + 60;
+        this.radius = 30;
+        this.speed = 1 + Math.random() * 1.5;
+        this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+        this.popped = false;
+        this.popLife = 20;
+    }
+
+    draw() {
+        if (!this.popped) {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+
+            ctx.strokeStyle = "#000";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y + this.radius);
+            ctx.lineTo(this.x, this.y + this.radius + 20);
+            ctx.stroke();
+        } else {
+            ctx.fillStyle = "yellow";
+            ctx.font = "bold 24px Arial";
+            ctx.fillText("BENGA 💥", this.x - 45, this.y);
+        }
+    }
+
+    update() {
+        if (!this.popped) {
+            this.y -= this.speed;
+        } else {
+            this.popLife--;
+        }
+    }
+
+    hit(mx, my) {
+        const dx = mx - this.x;
+        const dy = my - this.y;
+        return Math.sqrt(dx * dx + dy * dy) < this.radius;
+    }
+}
+
+let balloons = [];
+for (let i = 0; i < 5; i++) {
+    balloons.push(new Balloon());
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    balloons.forEach((b, i) => {
+        b.update();
+        b.draw();
+
+        if (b.y < -50 || b.popLife <= 0) {
+            balloons[i] = new Balloon();
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+
+canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    balloons.forEach(b => {
+        if (!b.popped && b.hit(mx, my)) {
+            b.popped = true;
+        }
+    });
+});
+
+animate();
+</script>
+
+</body>
+</html>
